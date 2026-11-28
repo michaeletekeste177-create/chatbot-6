@@ -144,6 +144,13 @@ async function handleImageFileChange(e, { sellerId, token }) {
   const stateEl = document.getElementById('product-image-state');
   stateEl.hidden = false;
 
+  // Whatever the seller has typed in the Name field so far becomes the
+  // image's actual filename (e.g. netela-traditional-dress.jpg) instead
+  // of a random id — descriptive filenames are a real, if small, Google
+  // Images ranking signal. Falls back to a random name server-side if
+  // this is blank (photo added before the name field is filled in).
+  const productName = document.getElementById('product-form')?.name?.value?.trim() || '';
+
   try {
     for (let i = 0; i < files.length; i++) {
       stateEl.textContent = files.length > 1 ? `Uploading photo ${i + 1} of ${files.length}…` : 'Uploading photo…';
@@ -151,6 +158,7 @@ async function handleImageFileChange(e, { sellerId, token }) {
       body.append('sellerId', sellerId);
       body.append('token', token);
       body.append('image', files[i]);
+      if (productName) body.append('productName', productName);
       const res = await fetch(`${API_BASE}/seller-products/upload-image`, { method: 'POST', body });
       const result = await res.json().catch(() => ({}));
       if (!res.ok || !result.url) throw new Error(result.error || 'Could not upload the photo.');

@@ -160,7 +160,7 @@ router.get('/', async (req, res) => {
 // public URL the product form then saves as image_url, same as if the
 // seller had pasted one in themselves.
 router.post('/upload-image', upload.single('image'), async (req, res) => {
-  const { sellerId, token } = req.body;
+  const { sellerId, token, productName } = req.body;
   const seller = await verifySeller(sellerId, token);
   if (!seller) return res.status(401).json({ error: 'Invalid seller credentials.' });
 
@@ -170,7 +170,20 @@ router.post('/upload-image', upload.single('image'), async (req, res) => {
   }
 
   const extension = (req.file.originalname.match(/\.[a-zA-Z0-9]+$/) || ['.jpg'])[0];
-  const path = `${seller.id}/${crypto.randomUUID()}${extension}`;
+  // A descriptive filename (e.g. netela-traditional-dress-f3a1.jpg) over a
+  // bare random id is a small, real Google Images SEO signal; the slug
+  // keeps only latin letters/digits since product names are often
+  // Tigrinya/Ge'ez script, which wouldn't survive into a URL anyway. The
+  // short random suffix still guarantees no collision between sellers or
+  // between two photos of the same product.
+  const slug = (productName || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 60);
+  const uniquePart = crypto.randomUUID().slice(0, 8);
+  const filename = slug ? `${slug}-${uniquePart}` : crypto.randomUUID();
+  const path = `${seller.id}/${filename}${extension}`;
 
   const { error: uploadError } = await supabase.storage
     .from(PRODUCT_IMAGE_BUCKET)
