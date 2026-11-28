@@ -124,6 +124,8 @@ async function renderGrid() {
   const products = await fetchProducts({ category: activeCategory, audience: activeAudience });
 
   if (isUsingDemoData() && el.demoBanner) {
+    el.demoBanner.textContent =
+      "You're viewing a demo catalog with two sample sellers. Connect the Hibretfamily backend (see README) to show real sellers, live pricing and stock.";
     el.demoBanner.hidden = false;
   }
 

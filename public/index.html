@@ -8,6 +8,12 @@
   <meta name="theme-color" content="#10402f" />
   <link rel="canonical" href="https://hibretfamily.com/index.html" />
 
+  <!-- Google Search Console HTML verification: paste the single
+       <meta name="google-site-verification" content="..."> tag Google
+       gives you on its own line right here, then redeploy. Not needed
+       if you verify via a DNS TXT record on Netlify instead. -->
+
+
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Hibretfamily" />
   <meta property="og:title" content="Hibretfamily — Eritrea's Marketplace" />
@@ -259,9 +265,10 @@
         <p class="section__subtitle">Filter by department and audience — prices and stock come straight from each seller's own listing.</p>
       </div>
 
-      <p class="demo-banner" id="demo-banner" hidden>
-        You're viewing a demo catalog with two sample sellers. Connect the Hibretfamily backend (see README) to show real sellers, live pricing and stock.
-      </p>
+      <!-- Text is set in JS (main.js), not here, so crawlers never see
+           "demo catalog" wording on a page where the real backend is live;
+           it only appears in a visitor's browser on the actual fallback. -->
+      <p class="demo-banner" id="demo-banner" hidden></p>
 
       <div class="filter-bar">
         <div class="pill-group" id="category-pills">
