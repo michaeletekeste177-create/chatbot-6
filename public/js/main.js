@@ -14,7 +14,7 @@
 import { API_BASE, CATEGORIES, DEPARTMENTS } from './config.js';
 import { Cart, formatPrice } from './cart.js';
 import { fetchProducts, getProductById, isUsingDemoData } from './catalog.js';
-import { t, initLanguageToggle } from './i18n.js';
+import { t, getLang, initLanguageToggle } from './i18n.js';
 import {
   initHeaderScroll,
   initMobileNav,
@@ -84,9 +84,19 @@ function audienceLabel(audience) {
 // Rendering
 // ---------------------------------------------------------------------
 
+// A seller writes `name` in whatever script they're comfortable with
+// (usually Tigrinya/Ge'ez) and can optionally add `name_en` for buyers
+// who switch the storefront language — this is the one place that
+// decides which one a buyer actually sees, so every render path (grid
+// card, quick view, cart, toast) calls this instead of reading
+// `product.name` directly.
+function localizedName(product) {
+  return (getLang() === 'en' && product.name_en) ? product.name_en : product.name;
+}
+
 function productCardHTML(product) {
   const audienceTag = product.audience && product.audience !== 'unisex' ? audienceLabel(product.audience) : '';
-  const name = escapeHtml(product.name);
+  const name = escapeHtml(localizedName(product));
   const sellerName = escapeHtml(product.sellerName);
   return `
     <article class="product-card" data-reveal>
@@ -211,7 +221,7 @@ function renderCart() {
 function renderQuickView(product) {
   if (!el.quickView) return;
   const audienceTag = audienceLabel(product.audience);
-  const name = escapeHtml(product.name);
+  const name = escapeHtml(localizedName(product));
   const photos = product.image_urls?.length ? product.image_urls : product.image_url ? [product.image_url] : [];
   const mainMedia = photos.length
     ? `<img src="${escapeHtml(photos[0])}" alt="${name}" decoding="async" />`
@@ -271,9 +281,13 @@ async function addToCart(id) {
   }
   if (!product) return;
   justSwitchedSeller = false;
-  cart.add(product);
+  // cart.js stores a plain snapshot it knows nothing about i18n for, so
+  // the name baked into that snapshot — what the cart list, checkout
+  // line items and this toast all show — has to already be the one in
+  // the buyer's current language.
+  cart.add({ ...product, name: localizedName(product) });
   if (!justSwitchedSeller) {
-    showToast(`Added “${product.name}” to your cart`);
+    showToast(`Added “${localizedName(product)}” to your cart`);
   }
 }
 

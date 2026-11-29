@@ -81,6 +81,15 @@ function validateProductFields(body, { partial = false } = {}) {
     if (!body.name || typeof body.name !== 'string') errors.push('name is required.');
     else fields.name = body.name;
   }
+  // Optional English name shown instead of `name` when a buyer has the
+  // storefront set to English (see public/js/main.js localizedName) —
+  // lets a seller list in Tigrinya/Ge'ez without the name staying
+  // untranslated for English-reading buyers. `name_en: ''` clears it
+  // back to "not set" the same way story clearing works in sellers.js.
+  if (body.name_en !== undefined) {
+    const trimmed = typeof body.name_en === 'string' ? body.name_en.trim() : '';
+    fields.name_en = trimmed || null;
+  }
   if (!partial || body.category !== undefined) {
     if (!VALID_CATEGORIES.includes(body.category)) errors.push(`category must be one of: ${VALID_CATEGORIES.join(', ')}`);
     else fields.category = body.category;
@@ -138,7 +147,7 @@ router.get('/', async (req, res) => {
 
   const { data, error } = await supabase
     .from('products')
-    .select('id, name, category, audience, price_cents, currency, stock, image_url, image_urls, is_active, created_at')
+    .select('id, name, name_en, category, audience, price_cents, currency, stock, image_url, image_urls, is_active, created_at')
     .eq('seller_id', seller.id)
     .order('created_at', { ascending: false });
 

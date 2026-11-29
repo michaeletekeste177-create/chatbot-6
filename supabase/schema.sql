@@ -135,6 +135,11 @@ create table if not exists public.products (
   id           uuid primary key default uuid_generate_v4(),
   seller_id    uuid not null references public.sellers(id) on delete cascade,
   name         text not null,
+  -- Optional English name, shown instead of `name` to a buyer who has
+  -- switched the storefront to English (see localizedName in
+  -- public/js/main.js) — null just means "show `name` either way",
+  -- same as every other optional field in this table.
+  name_en      text,
   category     product_category not null,
   audience     product_audience not null default 'unisex',
   price_cents  integer not null check (price_cents >= 0),
@@ -157,6 +162,7 @@ create table if not exists public.products (
 -- on a database that already has it (including a fresh install, where
 -- `create table` above just added it already).
 alter table public.products add column if not exists image_urls text[] not null default '{}';
+alter table public.products add column if not exists name_en text;
 
 create index if not exists idx_products_seller on public.products (seller_id);
 create index if not exists idx_products_category on public.products (category);

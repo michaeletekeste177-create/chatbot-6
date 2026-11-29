@@ -112,6 +112,7 @@ function fillFormForEdit(product) {
   const form = document.getElementById('product-form');
   form.productId.value = product.id;
   form.name.value = product.name;
+  form.name_en.value = product.name_en || '';
   form.category.value = product.category;
   form.audience.value = product.audience;
   form.currency.value = product.currency || 'usd';
@@ -215,6 +216,7 @@ async function handleProductSubmit(e, { sellerId, token }) {
     sellerId,
     token,
     name: form.name.value.trim(),
+    name_en: form.name_en.value.trim(),
     category: form.category.value,
     audience: form.audience.value,
     currency: form.currency.value,
