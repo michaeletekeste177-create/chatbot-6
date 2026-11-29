@@ -13,6 +13,7 @@ const express = require('express');
 const crypto = require('crypto');
 const multer = require('multer');
 const { supabase } = require('../config/supabase');
+const { translateToEnglish } = require('../lib/translate');
 
 const router = express.Router();
 
@@ -82,10 +83,11 @@ function validateProductFields(body, { partial = false } = {}) {
     else fields.name = body.name;
   }
   // Optional English name shown instead of `name` when a buyer has the
-  // storefront set to English (see public/js/main.js localizedName) —
-  // lets a seller list in Tigrinya/Ge'ez without the name staying
-  // untranslated for English-reading buyers. `name_en: ''` clears it
-  // back to "not set" the same way story clearing works in sellers.js.
+  // storefront set to English (see public/js/main.js localizedName). A
+  // seller's own typed text always wins; leaving it blank (`null` here)
+  // instead gets a best-effort auto-translation filled in just below,
+  // by fillAutoTranslatedName — not here, since this function has no
+  // business making a network call.
   if (body.name_en !== undefined) {
     const trimmed = typeof body.name_en === 'string' ? body.name_en.trim() : '';
     fields.name_en = trimmed || null;
@@ -135,6 +137,18 @@ function validateProductFields(body, { partial = false } = {}) {
   if (body.is_active !== undefined) fields.is_active = !!body.is_active;
 
   return { errors, fields };
+}
+
+// Fills `fields.name_en` from a best-effort auto-translation when the
+// seller left "Name in English" blank and a `name` is actually being
+// set — never overwrites a value the seller typed in themselves
+// (validateProductFields already turned a blank field into `null` and
+// a seller-typed one into that exact text, so `null` here only ever
+// means "seller left this blank").
+async function fillAutoTranslatedName(fields) {
+  if (fields.name && fields.name_en === null) {
+    fields.name_en = await translateToEnglish(fields.name);
+  }
 }
 
 // GET /api/seller-products?sellerId=&token=
@@ -220,6 +234,7 @@ router.post('/', async (req, res) => {
 
   const { errors, fields } = validateProductFields(req.body);
   if (errors.length) return res.status(400).json({ error: errors.join(' ') });
+  await fillAutoTranslatedName(fields);
 
   const { data, error } = await supabase
     .from('products')
@@ -244,6 +259,7 @@ router.patch('/:id', async (req, res) => {
   const { errors, fields } = validateProductFields(req.body, { partial: true });
   if (errors.length) return res.status(400).json({ error: errors.join(' ') });
   if (Object.keys(fields).length === 0) return res.status(400).json({ error: 'No valid fields to update.' });
+  await fillAutoTranslatedName(fields);
 
   const { data, error } = await supabase
     .from('products')
