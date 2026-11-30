@@ -5,27 +5,27 @@
 // products that existed before that column did, using the same free
 // translation helper new listings use (see lib/translate.js and
 // routes/seller-products.js). Gated by the same ADMIN_API_KEY shared
-// secret as the refund route in routes/orders.js (see
-// lib/require-admin.js) — not a general admin login, just enough to
-// keep this off the public internet.
+// secret as the refund route in routes/orders.js, but also accepts it
+// as a `?key=` query parameter (see requireAdminViaHeaderOrQuery in
+// lib/require-admin.js) so it can be triggered from a plain browser
+// tab — not a general admin login, just enough to keep this off the
+// public internet.
 
 const express = require('express');
 const { supabase } = require('../config/supabase');
 const { translateToEnglish } = require('../lib/translate');
-const { requireAdmin } = require('../lib/require-admin');
+const { requireAdminViaHeaderOrQuery } = require('../lib/require-admin');
 
 const router = express.Router();
 
-// GET /api/admin/backfill-product-names
-// Requires header: x-admin-api-key: <ADMIN_API_KEY>
+// GET /api/admin/backfill-product-names?key=<ADMIN_API_KEY>
 //
-// Run this once (curl, Postman — anything that can set a header; a
-// plain browser visit won't carry the header) after adding products
-// that predate name_en. Safe to run more than once: it only ever
-// touches rows where name_en is still null, so it never overwrites a
-// seller's own typed English name or a translation a previous run
-// already filled in.
-router.get('/backfill-product-names', requireAdmin, async (req, res) => {
+// Visit this URL once (a plain browser tab works) after adding
+// products that predate name_en. Safe to run more than once: it only
+// ever touches rows where name_en is still null, so it never
+// overwrites a seller's own typed English name or a translation a
+// previous run already filled in.
+router.get('/backfill-product-names', requireAdminViaHeaderOrQuery, async (req, res) => {
   const { data: products, error } = await supabase
     .from('products')
     .select('id, name')
