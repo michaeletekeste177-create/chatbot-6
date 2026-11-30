@@ -36,7 +36,11 @@
       resultEl.hidden = false;
       resultEl.textContent = 'Working…';
       try {
-        const res = await fetch(`/api/admin/backfill-product-names?key=${encodeURIComponent(key)}`);
+        // This page is served from Netlify (hibretfamily.com), but the
+        // API lives on the separate Render backend — a relative /api/...
+        // path would hit Netlify itself and get its HTML 404 page back,
+        // not JSON, so the full backend origin is required here.
+        const res = await fetch(`https://hibretfamily.onrender.com/api/admin/backfill-product-names?key=${encodeURIComponent(key)}`);
         const body = await res.json();
         resultEl.textContent = JSON.stringify(body, null, 2);
       } catch (err) {
