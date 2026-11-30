@@ -5,18 +5,20 @@
 // routes/seller-products.js) — a seller can always type their own
 // English name instead, which is never overwritten.
 //
-// Deliberately uses only free, keyless services — no Google Cloud
-// Translation API, no paid plan, nothing for Michaele to sign up for
-// or ever get a bill from. The tradeoff is real and worth naming:
-// these are public/unofficial endpoints, not supported APIs with an
-// uptime guarantee — either can be slow, rate-limit, or go down
-// without notice. To absorb that, each one gets a couple of quick
-// retries, and if the first service still comes back empty, a second,
-// independent free service is tried before giving up. If both fail,
-// product creation still succeeds; name_en just stays unset and the
-// storefront falls back to showing `name` in both languages, exactly
-// as it did before this feature existed.
+// If GOOGLE_TRANSLATE_API_KEY is set (Michaele's own Cloud Translation
+// API key — see README), that's tried first: it's the supported,
+// reliable path, and worth the setup because the free fallback
+// endpoints below turned out unreachable from Render's own servers in
+// practice (their outbound IPs get treated as bot traffic), not just
+// occasionally slow. Without a key, or if the official call fails for
+// any reason, falls back to the same free, keyless services as
+// before — each gets a couple of quick retries, and a second
+// independent free service is tried before giving up. If everything
+// fails, product creation still succeeds; name_en just stays unset
+// and the storefront falls back to showing `name` in both languages,
+// exactly as it did before this feature existed.
 
+const CLOUD_TRANSLATION_ENDPOINT = 'https://translation.googleapis.com/language/translate/v2';
 const GOOGLE_ENDPOINT = 'https://translate.googleapis.com/translate_a/single';
 const MYMEMORY_ENDPOINT = 'https://api.mymemory.translated.net/get';
 const TIMEOUT_MS = 4000;
@@ -34,6 +36,20 @@ async function fetchWithTimeout(url) {
   } finally {
     clearTimeout(timeout);
   }
+}
+
+async function viaCloudTranslationApi(text) {
+  const apiKey = process.env.GOOGLE_TRANSLATE_API_KEY;
+  if (!apiKey) return null;
+  const params = new URLSearchParams({ key: apiKey, q: text, source: 'ti', target: 'en', format: 'text' });
+  const res = await fetchWithTimeout(`${CLOUD_TRANSLATION_ENDPOINT}?${params}`);
+  if (!res.ok) {
+    console.warn('Cloud Translation API call failed:', res.status, await res.text().catch(() => ''));
+    return null;
+  }
+  const data = await res.json();
+  const translated = data?.data?.translations?.[0]?.translatedText;
+  return translated?.trim() || null;
 }
 
 async function viaGoogle(text) {
@@ -75,7 +91,11 @@ async function withRetries(fn, text, attempts = 2) {
 
 async function translateToEnglish(text) {
   if (!text || typeof text !== 'string') return null;
-  return (await withRetries(viaGoogle, text)) || (await withRetries(viaMyMemory, text));
+  return (
+    (await withRetries(viaCloudTranslationApi, text)) ||
+    (await withRetries(viaGoogle, text)) ||
+    (await withRetries(viaMyMemory, text))
+  );
 }
 
 module.exports = { translateToEnglish };
