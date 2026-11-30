@@ -25,6 +25,7 @@ const subscriptionsRouter = require('./routes/subscriptions');
 const ordersRouter = require('./routes/orders');
 const webhooksRouter = require('./routes/webhooks');
 const lessonInterestRouter = require('./routes/lesson-interest');
+const adminRouter = require('./routes/admin');
 
 const app = express();
 const PORT = process.env.PORT || 4000;
@@ -80,6 +81,7 @@ app.use('/api/subscriptions', subscriptionsRouter);
 app.use('/api/orders', ordersRouter);
 app.use('/api/webhooks', webhooksRouter);
 app.use('/api/lesson-interest', lessonInterestRouter);
+app.use('/api/admin', adminRouter);
 
 // A request for an API route that doesn't exist should get a clean
 // JSON 404, not Express's default HTML error page — this backend is

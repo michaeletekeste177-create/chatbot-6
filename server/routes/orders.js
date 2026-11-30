@@ -14,32 +14,12 @@
 // Postman, an internal tool) by whoever holds ADMIN_API_KEY.
 
 const express = require('express');
-const crypto = require('crypto');
 const Stripe = require('stripe');
 const { supabase } = require('../config/supabase');
+const { requireAdmin } = require('../lib/require-admin');
 
 const router = express.Router();
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
-
-// Shared-secret gate for admin-only routes. Compared with a fixed-length
-// check (timingSafeEqual) so response timing can't be used to guess the
-// key one byte at a time.
-function requireAdmin(req, res, next) {
-  const configuredKey = process.env.ADMIN_API_KEY;
-  if (!configuredKey) {
-    console.error('ADMIN_API_KEY is not set — refusing admin request.');
-    return res.status(503).json({ error: 'Admin routes are not configured on this server.' });
-  }
-  const providedKey = req.get('x-admin-api-key') || '';
-  const configured = Buffer.from(configuredKey);
-  const provided = Buffer.from(providedKey);
-  const isValid =
-    configured.length === provided.length && crypto.timingSafeEqual(configured, provided);
-  if (!isValid) {
-    return res.status(401).json({ error: 'Invalid or missing admin API key.' });
-  }
-  next();
-}
 
 // GET /api/orders?email=<buyer email>
 //
