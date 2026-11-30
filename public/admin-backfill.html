@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>Hibretfamily — Backfill product names</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 480px; margin: 40px auto; padding: 0 16px; }
+    input { width: 100%; padding: 12px; font-size: 16px; box-sizing: border-box; margin: 8px 0 16px; }
+    button { width: 100%; padding: 14px; font-size: 16px; background: #10402f; color: white; border: none; border-radius: 6px; }
+    button:disabled { opacity: 0.6; }
+    pre { background: #f3f3f3; padding: 12px; white-space: pre-wrap; word-break: break-word; border-radius: 6px; }
+  </style>
+</head>
+<body>
+  <h1>Backfill product names</h1>
+  <p>Paste your ADMIN_API_KEY below (only you should ever see this page) and tap the button — no need to type any link.</p>
+  <label for="key">ADMIN_API_KEY</label>
+  <input id="key" type="password" autocomplete="off" />
+  <button id="run">Run backfill</button>
+  <pre id="result" hidden></pre>
+
+  <script>
+    document.getElementById('run').addEventListener('click', async () => {
+      const key = document.getElementById('key').value.trim();
+      const resultEl = document.getElementById('result');
+      const btn = document.getElementById('run');
+      if (!key) {
+        resultEl.hidden = false;
+        resultEl.textContent = 'Paste your key first.';
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = 'Running…';
+      resultEl.hidden = false;
+      resultEl.textContent = 'Working…';
+      try {
+        const res = await fetch(`/api/admin/backfill-product-names?key=${encodeURIComponent(key)}`);
+        const body = await res.json();
+        resultEl.textContent = JSON.stringify(body, null, 2);
+      } catch (err) {
+        resultEl.textContent = 'Request failed: ' + err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Run backfill';
+      }
+    });
+  </script>
+</body>
+</html>

@@ -11,5 +11,6 @@ Disallow: /dashboard.html
 Disallow: /orders.html
 Disallow: /success.html
 Disallow: /confirm-receipt.html
+Disallow: /admin-backfill.html
 
 Sitemap: https://hibretfamily.com/sitemap.xml
