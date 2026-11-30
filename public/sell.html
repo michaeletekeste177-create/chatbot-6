@@ -107,6 +107,14 @@
             <span>Email</span>
             <input type="email" name="email" required autocomplete="email" />
           </label>
+          <label>
+            <span data-i18n="seller_type_label">Seller type</span>
+            <select name="sellerType" required>
+              <option value="" disabled selected>Select…</option>
+              <option value="individual" data-i18n="seller_type_individual">Private Individual Seller</option>
+              <option value="business" data-i18n="seller_type_business">Business Seller (with KvK/VAT)</option>
+            </select>
+          </label>
 
           <p class="seller-form__note">
             You'll start on the Freemium plan — you can subscribe to
@@ -121,6 +129,10 @@
           <label class="liability-checkbox">
             <input type="checkbox" name="agreedToLiabilityTerms" required />
             <span data-i18n="liability_checkbox_label">I have read and agree to the seller liability terms.</span>
+          </label>
+          <label class="liability-checkbox">
+            <input type="checkbox" name="agreedToMarketplaceTerms" required />
+            <span data-i18n="marketplace_checkbox_label">I agree that I am solely responsible for product quality, shipping, and my own return policy, and Hibretfamily acts only as a marketplace intermediary.</span>
           </label>
 
           <button class="btn btn--accent btn--block" type="submit" data-i18n="seller_cta">Register as a Seller</button>

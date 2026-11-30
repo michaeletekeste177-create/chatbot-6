@@ -86,6 +86,16 @@ create table if not exists public.sellers (
   stripe_subscription_id    text unique,
   subscription_status       text,
   agreed_to_liability_terms boolean not null default false,
+  -- 'individual': a private person selling, no business registration.
+  -- 'business': has their own KVK/VAT registration — shown back to
+  -- them so their own invoicing/tax situation is theirs to track, not
+  -- something Hibretfamily infers from anything else they typed.
+  seller_type                text not null default 'individual' check (seller_type in ('individual', 'business')),
+  -- A second, separate acknowledgment from agreed_to_liability_terms
+  -- above: that one is about never listing unauthorized items, this
+  -- one is the marketplace-intermediary disclaimer (quality, shipping,
+  -- returns are the seller's own responsibility, not Hibretfamily's).
+  agreed_to_marketplace_terms boolean not null default false,
   -- The seller dashboard's only "login": there is no password auth in
   -- this project yet, so a seller manages their own products by going
   -- back to /dashboard.html?sellerId=<id>&token=<access_token> — the
@@ -122,6 +132,8 @@ create table if not exists public.sellers (
 -- database that already has it (including a fresh install, where
 -- `create table` above just added it already).
 alter table public.sellers add column if not exists story text;
+alter table public.sellers add column if not exists seller_type text not null default 'individual' check (seller_type in ('individual', 'business'));
+alter table public.sellers add column if not exists agreed_to_marketplace_terms boolean not null default false;
 
 create index if not exists idx_sellers_stripe_account on public.sellers (stripe_account_id);
 

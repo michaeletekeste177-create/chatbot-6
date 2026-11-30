@@ -155,6 +155,11 @@ export const I18N = {
     tier_subscription_price: 'Lower commission with a monthly plan',
     liability_heading: 'Seller Responsibility',
     liability_checkbox_label: 'I have read and agree to the seller liability terms.',
+    seller_type_label: 'Seller type',
+    seller_type_individual: 'Private Individual Seller',
+    seller_type_business: 'Business Seller (with KvK/VAT)',
+    marketplace_checkbox_label:
+      'I agree that I am solely responsible for product quality, shipping, and my own return policy, and Hibretfamily acts only as a marketplace intermediary.',
   },
   ti: {
     nav_women: 'ደቂ ኣንስትዮ', nav_men: 'ደቂ ተባዕትዮ', nav_kids: 'ቆልዑ', nav_shop: 'ኩሉ ዕዳጋ',
@@ -194,6 +199,13 @@ export const I18N = {
     tier_subscription_price: 'ብወርሓዊ ክፍሊት፡ ትሑት ኮሚሽን',
     liability_heading: 'ሓላፍነት ሽያጣይ',
     liability_checkbox_label: 'ነዚ ሓላፍነት ሽያጣይ ኣንቢበ ተሰማሚዐ ኣለኹ።',
+    seller_type_label: 'ዓይነት ሽያጣይ',
+    seller_type_individual: 'ውልቀ ሰብ ሸያጣይ',
+    seller_type_business: 'ትካል ሸያጣይ (ምስ KvK/VAT)',
+    marketplace_checkbox_label:
+      'ናይ ምርት ጽሬት፡ መላእኽቲ፡ ከምኡ'
+      + "'ውን ናተይ ፖሊሲ ምምላስ ምርት ባዕለይ ጥራሕ ተሓታቲ ምዃነይ ተሰማሚዐ ኣሎኹ፤ ሕብረትፋሚሊ ከም ናይ ዕዳጋ ኣቛራጺ ጥራሕ'
+      + ' እያ እትሰርሕ።',
   },
 };
 

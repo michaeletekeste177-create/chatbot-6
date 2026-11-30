@@ -38,11 +38,23 @@ async function handleRegisterSubmit(e) {
 
   const businessName = form.businessName.value.trim();
   const email = form.email.value.trim();
+  const sellerType = form.sellerType.value;
   const agreedToLiabilityTerms = form.agreedToLiabilityTerms.checked;
+  const agreedToMarketplaceTerms = form.agreedToMarketplaceTerms.checked;
 
+  if (!sellerType) {
+    stateEl.hidden = false;
+    stateEl.textContent = 'Please choose a seller type to continue.';
+    return;
+  }
   if (!agreedToLiabilityTerms) {
     stateEl.hidden = false;
     stateEl.textContent = 'You must accept the liability terms to continue.';
+    return;
+  }
+  if (!agreedToMarketplaceTerms) {
+    stateEl.hidden = false;
+    stateEl.textContent = 'You must accept the marketplace terms to continue.';
     return;
   }
 
@@ -54,7 +66,7 @@ async function handleRegisterSubmit(e) {
     const res = await fetch(`${API_BASE}/sellers/register`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ businessName, email, agreedToLiabilityTerms }),
+      body: JSON.stringify({ businessName, email, sellerType, agreedToLiabilityTerms, agreedToMarketplaceTerms }),
     });
     const body = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(body.error || 'Registration failed');
