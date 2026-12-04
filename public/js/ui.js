@@ -193,6 +193,7 @@ export function formatSize(order) {
   if (order.sizeHipCm) measurements.push(`Hip ${order.sizeHipCm}cm`);
   if (order.sizeHeightCm) measurements.push(`Height ${order.sizeHeightCm}cm`);
   if (measurements.length) parts.push(measurements.join(', '));
+  if (order.sizeShoe) parts.push(`Shoe size ${order.sizeShoe}`);
   return parts.join(' — ');
 }
 

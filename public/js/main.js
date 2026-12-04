@@ -49,6 +49,7 @@ const el = {
   sizeChest: document.getElementById('size-chest'),
   sizeHip: document.getElementById('size-hip'),
   sizeHeight: document.getElementById('size-height'),
+  sizeShoe: document.getElementById('size-shoe'),
   buyerEmail: document.getElementById('buyer-email'),
   buyerPhone: document.getElementById('buyer-phone'),
   mnakfaNotice: document.getElementById('cart-mnakfa-notice'),
@@ -320,6 +321,7 @@ async function startCheckout() {
   const sizeChestValue = el.sizeChest?.value;
   const sizeHipValue = el.sizeHip?.value;
   const sizeHeightValue = el.sizeHeight?.value;
+  const sizeShoeValue = el.sizeShoe?.value.trim();
 
   // A seller can't ship an order with nowhere to send it — checked
   // here before even calling the backend (which re-checks it anyway,
@@ -349,6 +351,7 @@ async function startCheckout() {
         sizeChestCm: sizeChestValue || undefined,
         sizeHipCm: sizeHipValue || undefined,
         sizeHeightCm: sizeHeightValue || undefined,
+        sizeShoe: sizeShoeValue || undefined,
       }),
     });
     if (!res.ok) {

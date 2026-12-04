@@ -56,6 +56,7 @@ function parseRequestedDeliveryAt(value) {
 // standard label, exact measurements, both, or neither.
 const VALID_SIZE_STANDARDS = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
 const MAX_SIZE_CM = 300; // generous upper bound; catches typos like "1700"
+const MAX_SIZE_SHOE_LENGTH = 10; // e.g. "42" or "9.5 US" — never a paragraph
 
 function parseSizeCm(value, fieldName) {
   if (value === undefined || value === null || value === '') return { value: null };
@@ -69,7 +70,7 @@ function parseSizeCm(value, fieldName) {
 // POST /api/checkout/create-session
 // body: { items: [{ productId, quantity }], deliveryAddress, customerEmail?,
 //   customerPhone?, requestedDeliveryAt?, deliveryNote?, sizeStandard?,
-//   sizeWaistCm?, sizeChestCm?, sizeHipCm?, sizeHeightCm? }
+//   sizeWaistCm?, sizeChestCm?, sizeHipCm?, sizeHeightCm?, sizeShoe? }
 router.post('/create-session', async (req, res) => {
   const {
     items,
@@ -83,6 +84,7 @@ router.post('/create-session', async (req, res) => {
     sizeChestCm,
     sizeHipCm,
     sizeHeightCm,
+    sizeShoe,
   } = req.body;
 
   if (!Array.isArray(items) || items.length === 0) {
@@ -123,6 +125,14 @@ router.post('/create-session', async (req, res) => {
   const sizeError = waistResult.error || chestResult.error || hipResult.error || heightResult.error;
   if (sizeError) {
     return res.status(400).json({ error: sizeError });
+  }
+  let sizeShoeValue = null;
+  if (sizeShoe !== undefined && sizeShoe !== '') {
+    const trimmedShoe = String(sizeShoe).trim();
+    if (trimmedShoe.length > MAX_SIZE_SHOE_LENGTH) {
+      return res.status(400).json({ error: `sizeShoe must be ${MAX_SIZE_SHOE_LENGTH} characters or fewer.` });
+    }
+    sizeShoeValue = trimmedShoe;
   }
 
   const productIds = items.map((i) => i.productId);
@@ -232,6 +242,7 @@ router.post('/create-session', async (req, res) => {
       size_chest_cm: chestResult.value,
       size_hip_cm: hipResult.value,
       size_height_cm: heightResult.value,
+      size_shoe: sizeShoeValue,
     })
     .select()
     .single();

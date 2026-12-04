@@ -231,6 +231,11 @@ create table if not exists public.orders (
   size_chest_cm         integer,
   size_hip_cm           integer,
   size_height_cm        integer,
+  -- A ready-made shoe size (e.g. "42" EU, "9.5" US) — a different kind
+  -- of sizing from the made-to-order measurements above (shoes aren't
+  -- tailored to a body measurement), so kept as its own free-text
+  -- field rather than forced into the cm columns.
+  size_shoe             text,
   -- Delivery confirmation, for the mNakfa/manual-shipping path where
   -- there's no Stripe webhook to mark anything automatically: the
   -- seller (or their in-Eritrea contact) sets shipped_at from their own
@@ -264,6 +269,7 @@ alter table public.orders add column if not exists size_waist_cm integer;
 alter table public.orders add column if not exists size_chest_cm integer;
 alter table public.orders add column if not exists size_hip_cm integer;
 alter table public.orders add column if not exists size_height_cm integer;
+alter table public.orders add column if not exists size_shoe text;
 
 -- ---------------------------------------------------------------------
 -- decrement_product_stock — called once per line item from
