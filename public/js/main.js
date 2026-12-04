@@ -116,9 +116,13 @@ function productCardHTML(product) {
         ${product.sellerName ? `<span class="product-card__seller">${sellerName}</span>` : ''}
         <div class="product-card__row">
           <span class="price-tag">${formatPrice(product.price_cents, product.currency)}</span>
-          <button class="btn btn--icon btn--add" data-add-to-cart="${product.id}" aria-label="${t('add_to_cart')}: ${name}">
+          ${
+            product.sale_mode === 'inquiry'
+              ? `<button class="btn btn--ghost btn--sm" data-quick-view="${product.id}">${t('contact_seller')}</button>`
+              : `<button class="btn btn--icon btn--add" data-add-to-cart="${product.id}" aria-label="${t('add_to_cart')}: ${name}">
             <svg class="icon" aria-hidden="true"><use href="#icon-cart"></use></svg>
-          </button>
+          </button>`
+          }
         </div>
       </div>
     </article>
@@ -246,9 +250,24 @@ function renderQuickView(product) {
       ${product.sellerName ? `<p class="quick-view__seller">Sold by <strong>${escapeHtml(product.sellerName)}</strong></p>` : ''}
       ${product.sellerStory ? `<p class="quick-view__seller-story">${escapeHtml(product.sellerStory)}</p>` : ''}
       <p class="price-tag price-tag--lg">${formatPrice(product.price_cents, product.currency)}</p>
-      <button class="btn btn--primary" data-add-to-cart="${product.id}" data-close-modal>${t('add_to_cart')}</button>
+      ${
+        product.sale_mode === 'inquiry'
+          ? `<p class="quick-view__inquiry-note">${t('inquiry_payment_note')}</p>
+             <form class="seller-form quick-view__inquiry-form" data-inquiry-form="${product.id}">
+               <input type="text" name="inquiryName" placeholder="${t('inquiry_form_name')}" required maxlength="200" />
+               <input type="text" name="inquiryContact" placeholder="${t('inquiry_form_contact')}" required maxlength="200" />
+               <textarea name="inquiryMessage" placeholder="${t('inquiry_form_message')}" rows="2" maxlength="1000"></textarea>
+               <button class="btn btn--primary" type="submit">${t('contact_seller')}</button>
+               <p class="quick-view__inquiry-state" hidden></p>
+             </form>`
+          : `<button class="btn btn--primary" data-add-to-cart="${product.id}" data-close-modal>${t('add_to_cart')}</button>`
+      }
     </div>
   `;
+
+  if (product.sale_mode === 'inquiry') {
+    el.quickView.querySelector('[data-inquiry-form]')?.addEventListener('submit', (e) => handleProductInquirySubmit(e, product.id));
+  }
 
   if (photos.length > 1) {
     const mainEl = el.quickView.querySelector('.quick-view__media-main');
@@ -273,6 +292,36 @@ function renderQuickView(product) {
 // overwrites the more important "cart was cleared" warning, since
 // both use the same single toast element.
 let justSwitchedSeller = false;
+
+async function handleProductInquirySubmit(e, productId) {
+  e.preventDefault();
+  const form = e.target;
+  const stateEl = form.querySelector('.quick-view__inquiry-state');
+  const submitBtn = form.querySelector('button[type="submit"]');
+  submitBtn.disabled = true;
+
+  try {
+    const res = await fetch(`${API_BASE}/products/${productId}/inquiry`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: form.inquiryName.value.trim(),
+        contact: form.inquiryContact.value.trim(),
+        message: form.inquiryMessage.value.trim(),
+      }),
+    });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(body.error || 'Could not send your message.');
+    stateEl.hidden = false;
+    stateEl.textContent = t('inquiry_form_sent');
+    form.reset();
+    form.querySelectorAll('input, textarea').forEach((el) => (el.hidden = true));
+  } catch (err) {
+    stateEl.hidden = false;
+    stateEl.textContent = err.message || 'Could not send your message.';
+    submitBtn.disabled = false;
+  }
+}
 
 async function addToCart(id) {
   let product = getProductById(id);

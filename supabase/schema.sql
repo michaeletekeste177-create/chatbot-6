@@ -152,6 +152,15 @@ create table if not exists public.products (
   -- public/js/main.js) — null just means "show `name` either way",
   -- same as every other optional field in this table.
   name_en      text,
+  -- 'checkout': the normal path, buyer pays through Stripe/mNakfa right
+  -- here (see checkout.js). 'inquiry': no online payment at all — the
+  -- storefront shows a "Contact Seller" button instead of Add to Cart
+  -- (see POST /api/products/:id/inquiry), for stock a seller can only
+  -- confirm and arrange directly with a buyer (e.g. imported goods not
+  -- yet in hand). Deliberately NOT a stock/availability flag: it's a
+  -- payment-path choice a seller makes per listing, orthogonal to
+  -- `stock`.
+  sale_mode    text not null default 'checkout' check (sale_mode in ('checkout', 'inquiry')),
   category     product_category not null,
   audience     product_audience not null default 'unisex',
   price_cents  integer not null check (price_cents >= 0),
@@ -175,6 +184,7 @@ create table if not exists public.products (
 -- `create table` above just added it already).
 alter table public.products add column if not exists image_urls text[] not null default '{}';
 alter table public.products add column if not exists name_en text;
+alter table public.products add column if not exists sale_mode text not null default 'checkout' check (sale_mode in ('checkout', 'inquiry'));
 
 create index if not exists idx_products_seller on public.products (seller_id);
 create index if not exists idx_products_category on public.products (category);

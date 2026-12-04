@@ -162,6 +162,13 @@
           <input type="number" name="stock" min="0" step="1" required />
         </label>
         <label>
+          <span>Sale mode</span>
+          <select name="sale_mode">
+            <option value="checkout">Normal checkout (buyer pays online)</option>
+            <option value="inquiry">Contact Seller only (no online payment — e.g. stock not yet in hand)</option>
+          </select>
+        </label>
+        <label>
           <span>Product photos (optional — first one is the cover photo)</span>
           <input type="file" id="product-image-file" accept="image/*" multiple />
           <input type="hidden" name="image_url" />

@@ -139,7 +139,7 @@ router.post('/create-session', async (req, res) => {
 
   const { data: products, error } = await supabase
     .from('products')
-    .select('id, name, seller_id, price_cents, currency, stock, image_url')
+    .select('id, name, seller_id, price_cents, currency, stock, image_url, sale_mode')
     .in('id', productIds)
     .eq('is_active', true);
 
@@ -167,6 +167,14 @@ router.post('/create-session', async (req, res) => {
 
     if (!product) {
       return res.status(400).json({ error: `Unknown or inactive product: ${productId}` });
+    }
+    // Re-checked server-side, not just hidden in the UI (public/js/main.js
+    // skips the cart button for these): an 'inquiry' listing has no
+    // online payment path at all — see sale_mode's comment in
+    // schema.sql — so a buyer should never reach Stripe/mNakfa for one
+    // even by crafting the request directly.
+    if (product.sale_mode === 'inquiry') {
+      return res.status(400).json({ error: `${product.name} is not available for online checkout — contact the seller directly.` });
     }
     if (qty < 1) {
       return res.status(400).json({ error: `Invalid quantity for ${product.name}` });

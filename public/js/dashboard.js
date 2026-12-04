@@ -118,6 +118,7 @@ function fillFormForEdit(product) {
   form.currency.value = product.currency || 'usd';
   form.price.value = centsToDollarsInput(product.price_cents);
   form.stock.value = product.stock;
+  form.sale_mode.value = product.sale_mode || 'checkout';
   currentImageUrls = product.image_urls?.length ? [...product.image_urls] : product.image_url ? [product.image_url] : [];
   renderImageGallery();
   document.getElementById('product-form-submit').textContent = 'Save changes';
@@ -222,6 +223,7 @@ async function handleProductSubmit(e, { sellerId, token }) {
     currency: form.currency.value,
     price_cents: dollarsInputToCents(form.price.value),
     stock: Number(form.stock.value),
+    sale_mode: form.sale_mode.value,
     image_urls: currentImageUrls,
   };
 

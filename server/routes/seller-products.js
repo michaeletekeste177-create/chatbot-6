@@ -92,6 +92,16 @@ function validateProductFields(body, { partial = false } = {}) {
     const trimmed = typeof body.name_en === 'string' ? body.name_en.trim() : '';
     fields.name_en = trimmed || null;
   }
+  // 'inquiry' items skip Stripe/mNakfa checkout entirely — see sale_mode's
+  // comment in schema.sql. Defaults to 'checkout' via the DB column
+  // default, so a normal listing never has to think about this at all.
+  if (body.sale_mode !== undefined) {
+    if (!['checkout', 'inquiry'].includes(body.sale_mode)) {
+      errors.push("sale_mode must be 'checkout' or 'inquiry'.");
+    } else {
+      fields.sale_mode = body.sale_mode;
+    }
+  }
   if (!partial || body.category !== undefined) {
     if (!VALID_CATEGORIES.includes(body.category)) errors.push(`category must be one of: ${VALID_CATEGORIES.join(', ')}`);
     else fields.category = body.category;
@@ -161,7 +171,7 @@ router.get('/', async (req, res) => {
 
   const { data, error } = await supabase
     .from('products')
-    .select('id, name, name_en, category, audience, price_cents, currency, stock, image_url, image_urls, is_active, created_at')
+    .select('id, name, name_en, sale_mode, category, audience, price_cents, currency, stock, image_url, image_urls, is_active, created_at')
     .eq('seller_id', seller.id)
     .order('created_at', { ascending: false });
 

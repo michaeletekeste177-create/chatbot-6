@@ -48,4 +48,28 @@ async function sendDashboardLinkEmail(seller, dashboardUrl) {
   });
 }
 
-module.exports = { sendDashboardLinkEmail };
+function buildProductInquiryEmail({ productName, buyerName, buyerContact, message }) {
+  return (
+    `A buyer is interested in "${productName}" and wants to arrange payment/delivery directly with you (this listing has online checkout turned off):\n\n` +
+    `Name: ${buyerName}\n` +
+    `Contact: ${buyerContact}\n` +
+    (message ? `Message: ${message}\n` : '') +
+    `\nReply to them directly using the contact info above.\n\n` +
+    `---\n\n` +
+    `ሓደ ዓሚል ብ"${productName}" ተሓጒሱ፣ ባዕልኹም ክፍሊትን መላእኽትን ክትሰማምዑ ይደሊ (እዚ ምርት ብመስመር ዝኽፈል ኣገባብ ዕጹው'ዩ)፦\n\n` +
+    `ስም: ${buyerName}\n` +
+    `ናይ ርክብ ሓበሬታ: ${buyerContact}\n` +
+    (message ? `መልእኽቲ: ${message}\n` : '') +
+    `\nብቐጥታ ነቲ ዓሚል ተወከስዎ ተጠቒምኩም በቲ ኣብ ላዕሊ ዘሎ ርክብ ሓበሬታ።`
+  );
+}
+
+async function sendProductInquiryEmail(seller, inquiry) {
+  await sendMail({
+    to: seller.email,
+    subject: `Buyer inquiry: ${inquiry.productName} / ሕቶ ዓሚል`,
+    text: buildProductInquiryEmail(inquiry),
+  });
+}
+
+module.exports = { sendDashboardLinkEmail, sendProductInquiryEmail };
