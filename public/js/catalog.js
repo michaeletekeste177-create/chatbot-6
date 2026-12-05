@@ -1,15 +1,10 @@
 // public/js/catalog.js
 //
-// Loads the product catalog from the backend. If the backend can't be
-// reached (e.g. previewing the frontend before the backend is
-// deployed), falls back to DEMO_PRODUCTS so the storefront still
-// looks and works fully — every demo item is clearly flagged
-// (`demo: true`) so real integrations are never confused with it.
+// Loads the product catalog from the backend.
 
-import { API_BASE, DEMO_PRODUCTS } from './config.js';
+import { API_BASE } from './config.js';
 
 let cache = null;
-let usingDemoData = false;
 
 export async function fetchProducts({ category = '', audience = '' } = {}) {
   if (!cache) {
@@ -21,10 +16,6 @@ export async function fetchProducts({ category = '', audience = '' } = {}) {
     if (audience && p.audience && p.audience !== audience && p.audience !== 'unisex') return false;
     return true;
   });
-}
-
-export function isUsingDemoData() {
-  return usingDemoData;
 }
 
 export function searchProducts(query) {
@@ -43,16 +34,9 @@ export function getProductById(id) {
 }
 
 async function loadAll() {
-  try {
-    const res = await fetch(`${API_BASE}/products?limit=100`);
-    if (!res.ok) throw new Error(`Request failed: ${res.status}`);
-    const { products } = await res.json();
-    if (!Array.isArray(products) || products.length === 0) throw new Error('Empty catalog');
-    usingDemoData = false;
-    return products;
-  } catch (err) {
-    console.warn('[Hibretfamily] Falling back to demo catalog — backend not reachable:', err.message);
-    usingDemoData = true;
-    return DEMO_PRODUCTS;
-  }
+  const res = await fetch(`${API_BASE}/products?limit=100`);
+  if (!res.ok) throw new Error(`Request failed: ${res.status}`);
+  const { products } = await res.json();
+  if (!Array.isArray(products)) throw new Error('Unexpected response from server');
+  return products;
 }

@@ -429,7 +429,6 @@ img { max-width: 100%; display: block; }
 .section--alt .section__header,
 .section--alt .filter-bar,
 .section--alt .product-grid,
-.section--alt .demo-banner,
 .section--alt #grid-state {
   padding-left: var(--space-5);
   padding-right: var(--space-5);
@@ -640,16 +639,6 @@ img { max-width: 100%; display: block; }
 .promo-panel .icon { transition: transform var(--transition-fast); }
 
 /* ---------------- Filters ---------------- */
-.demo-banner {
-  background: var(--color-accent-soft);
-  color: var(--color-accent-dark);
-  border-radius: var(--radius-md);
-  padding: var(--space-3) var(--space-4);
-  font-size: var(--fs-sm);
-  max-width: var(--max-width);
-  margin: 0 auto var(--space-5);
-}
-
 .filter-bar {
   display: flex;
   flex-wrap: wrap;

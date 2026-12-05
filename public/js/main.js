@@ -13,7 +13,7 @@
 
 import { API_BASE, CATEGORIES, DEPARTMENTS } from './config.js';
 import { Cart, formatPrice } from './cart.js';
-import { fetchProducts, getProductById, isUsingDemoData } from './catalog.js';
+import { fetchProducts, getProductById } from './catalog.js';
 import { t, getLang, initLanguageToggle } from './i18n.js';
 import {
   initHeaderScroll,
@@ -58,7 +58,6 @@ const el = {
   searchInput: document.getElementById('search-input'),
   searchResults: document.getElementById('search-results'),
   newsletterForm: document.getElementById('newsletter-form'),
-  demoBanner: document.getElementById('demo-banner'),
   yearEl: document.getElementById('current-year'),
 };
 
@@ -136,12 +135,14 @@ async function renderGrid() {
   el.gridState.hidden = false;
   el.grid.innerHTML = '';
 
-  const products = await fetchProducts({ category: activeCategory, audience: activeAudience });
-
-  if (isUsingDemoData() && el.demoBanner) {
-    el.demoBanner.textContent =
-      "You're viewing a demo catalog with two sample sellers. Connect the Hibretfamily backend (see README) to show real sellers, live pricing and stock.";
-    el.demoBanner.hidden = false;
+  let products;
+  try {
+    products = await fetchProducts({ category: activeCategory, audience: activeAudience });
+  } catch (err) {
+    console.error('[Hibretfamily] Could not load products:', err.message);
+    el.gridState.textContent = 'Could not load products right now — please refresh the page.';
+    el.grid.setAttribute('aria-busy', 'false');
+    return;
   }
 
   if (products.length === 0) {
@@ -438,9 +439,7 @@ async function startCheckout() {
     window.location.href = body.url;
   } catch (err) {
     console.error(err);
-    el.checkoutState.textContent = isUsingDemoData()
-      ? 'This is a demo catalog — connect the Hibretfamily backend to enable real checkout.'
-      : err.message || 'Could not start checkout. Please try again in a moment.';
+    el.checkoutState.textContent = err.message || 'Could not start checkout. Please try again in a moment.';
     el.checkoutBtn.disabled = false;
   }
 }

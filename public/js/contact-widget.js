@@ -2,9 +2,8 @@
 //
 // A floating "Contact us" button, shown on every page. This is the
 // simple version of customer support: two direct links (WhatsApp,
-// email) — no in-page live chat, no support ticket system. Update
-// SITE.phone / SITE.email in config.js with your real details before
-// launch; the demo values here are placeholders.
+// email) — no in-page live chat, no support ticket system. Reads
+// SITE.phone / SITE.email from config.js.
 
 import { SITE } from './config.js';
 
