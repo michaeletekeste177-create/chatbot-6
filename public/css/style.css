@@ -363,6 +363,37 @@ img { max-width: 100%; display: block; }
 .hero-slide__decor--2 { bottom: 18%; right: 22%; width: 90px; height: 90px; }
 .hero-slide__decor--3 { top: 55%; right: -2%; width: 140px; height: 140px; transform: rotate(8deg); }
 
+.hero-flag {
+  position: absolute;
+  top: 18px;
+  width: 44px;
+  height: 28px;
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  z-index: 2;
+  pointer-events: none;
+}
+.hero-flag--left { left: 18px; }
+.hero-flag--right { right: 18px; }
+.hero-bike {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 52px;
+  height: 36px;
+  color: #ff8c1a;
+  opacity: 0.75;
+  z-index: 2;
+  pointer-events: none;
+}
+@media (max-width: 900px) {
+  .hero-flag { width: 32px; height: 20px; top: 12px; }
+  .hero-flag--left { left: 12px; }
+  .hero-flag--right { right: 12px; }
+  .hero-bike { display: none; }
+}
+
 
 .hero-slide__content {
   position: relative;
