@@ -391,7 +391,7 @@ img { max-width: 100%; display: block; }
   .hero-flag { width: 32px; height: 20px; top: 12px; }
   .hero-flag--left { left: 12px; }
   .hero-flag--right { right: 12px; }
-  .hero-bike { display: none; }
+  .hero-bike { width: 36px; height: 25px; top: 12px; }
 }
 
 
