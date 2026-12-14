@@ -160,6 +160,8 @@ export const I18N = {
     tier_subscription_name: 'Premium',
     tier_subscription_target: 'For large merchants',
     tier_subscription_price: 'Lower commission with a monthly plan',
+    seller_freemium_note:
+      "You'll start on the Freemium plan — you can subscribe to Premium for a lower commission rate anytime from your dashboard after registering, once payment is set up.",
     liability_heading: 'Seller Responsibility',
     liability_checkbox_label: 'I have read and agree to the seller liability terms.',
     seller_type_label: 'Seller type',
@@ -211,6 +213,8 @@ export const I18N = {
     tier_subscription_name: 'ፕሪምየም ደረጃ',
     tier_subscription_target: 'ንዓበይቲ ነጋዶ',
     tier_subscription_price: 'ብወርሓዊ ክፍሊት፡ ትሑት ኮሚሽን',
+    seller_freemium_note:
+      'ብ Freemium ትጅምር — ድሕሪ ምዝገባ፡ ናይ ክፍሊት መገዲ ምስ ኣተኣታተኻ፡ ትሑት ኮሚሽን ንምርካብ ኣብ ዝኾነ ግዜ ካብ dashboard ናብ Premium ክትምዝገብ ትኽእል ኢኻ።',
     liability_heading: 'ሓላፍነት ሽያጣይ',
     liability_checkbox_label: 'ነዚ ሓላፍነት ሽያጣይ ኣንቢበ ተሰማሚዐ ኣለኹ።',
     seller_type_label: 'ዓይነት ሽያጣይ',
