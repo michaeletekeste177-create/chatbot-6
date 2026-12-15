@@ -94,6 +94,14 @@ function localizedName(product) {
   return (getLang() === 'en' && product.name_en) ? product.name_en : product.name;
 }
 
+// Shown instantly while products are being fetched — a shimmer skeleton
+// rather than a blank "Loading…" screen, so visitors (and crawlers) see
+// grid-shaped content on first paint instead of empty space.
+function skeletonGridHTML(count = 8) {
+  const card = '<article class="product-card product-card--skeleton"><div class="product-card__media"></div><div class="product-card__body"><span class="skeleton-line skeleton-line--sm"></span><span class="skeleton-line"></span><span class="skeleton-line skeleton-line--sm"></span></div></article>';
+  return card.repeat(count);
+}
+
 function productCardHTML(product) {
   const audienceTag = product.audience && product.audience !== 'unisex' ? audienceLabel(product.audience) : '';
   const name = escapeHtml(localizedName(product));
@@ -132,8 +140,8 @@ async function renderGrid() {
   if (!el.grid) return;
   el.grid.setAttribute('aria-busy', 'true');
   el.gridState.textContent = 'Loading products…';
-  el.gridState.hidden = false;
-  el.grid.innerHTML = '';
+  el.gridState.hidden = true;
+  el.grid.innerHTML = skeletonGridHTML();
 
   let products;
   try {
@@ -141,12 +149,16 @@ async function renderGrid() {
   } catch (err) {
     console.error('[Hibretfamily] Could not load products:', err.message);
     el.gridState.textContent = 'Could not load products right now — please refresh the page.';
+    el.gridState.hidden = false;
+    el.grid.innerHTML = '';
     el.grid.setAttribute('aria-busy', 'false');
     return;
   }
 
   if (products.length === 0) {
     el.gridState.textContent = 'No products in this selection yet — try another category.';
+    el.gridState.hidden = false;
+    el.grid.innerHTML = '';
     el.grid.setAttribute('aria-busy', 'false');
     return;
   }

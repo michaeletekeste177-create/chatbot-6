@@ -46,6 +46,17 @@ export function applyTranslations() {
   document.querySelectorAll('[data-i18n]').forEach((el) => {
     el.textContent = t(el.dataset.i18n);
   });
+  applyTiOnlyVisibility();
+}
+
+// Elements marked `.i18n-ti-only` are inline Tigrinya text shown
+// alongside an English original (e.g. a bilingual label). They're
+// hidden by default in CSS so English-mode visitors and crawlers never
+// see them, and only revealed here when Tigrinya is the active language.
+function applyTiOnlyVisibility() {
+  document.querySelectorAll('.i18n-ti-only').forEach((el) => {
+    el.style.display = currentLang === 'ti' ? '' : 'none';
+  });
 }
 
 export function setLang(lang) {

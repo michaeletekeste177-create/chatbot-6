@@ -633,6 +633,11 @@ img { max-width: 100%; display: block; }
 .ad-banner__cta:hover { background: #fff; box-shadow: 0 14px 36px rgba(0,0,0,0.28); }
 .cta-divider { opacity: 0.5; }
 
+/* Bilingual inline text (English page with a Tigrinya aside) stays
+   hidden until the visitor switches the language toggle to Tigrinya —
+   see public/js/i18n.js applyTiOnlyVisibility(). */
+.i18n-ti-only { display: none; }
+
 @media (max-width: 640px) {
   .ad-banner { padding: var(--space-7) var(--space-4); border-radius: var(--radius-md); }
   .ad-banner__heading { font-size: var(--fs-xl); }
@@ -798,6 +803,31 @@ img { max-width: 100%; display: block; }
 }
 
 .state-message { text-align: center; color: var(--color-ink-soft); padding: var(--space-7) 0; }
+
+/* ---------------- Product grid skeleton (shown while products load) ---------------- */
+.product-card--skeleton { pointer-events: none; }
+.product-card--skeleton .product-card__media { background: var(--color-surface-alt, #ece7df); }
+.skeleton-line {
+  display: block;
+  height: 0.9em;
+  border-radius: 4px;
+  background: var(--color-surface-alt, #ece7df);
+}
+.skeleton-line--sm { width: 55%; height: 0.75em; }
+.product-card--skeleton .product-card__media,
+.skeleton-line {
+  background-image: linear-gradient(90deg, rgba(0,0,0,0.04) 25%, rgba(0,0,0,0.09) 37%, rgba(0,0,0,0.04) 63%);
+  background-size: 400% 100%;
+  animation: skeleton-shimmer 1.4s ease infinite;
+}
+@keyframes skeleton-shimmer {
+  0% { background-position: 100% 50%; }
+  100% { background-position: 0 50%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .product-card--skeleton .product-card__media,
+  .skeleton-line { animation: none; }
+}
 
 /* ---------------- About ---------------- */
 .about__content { max-width: 720px; margin: 0 auto; text-align: center; }

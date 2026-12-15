@@ -100,7 +100,7 @@
 
   <!-- ================= ANNOUNCEMENT BAR ================= -->
   <div class="announcement-bar">
-    <p><strong>Welcome</strong> <span lang="ti">/ እንቋዕ ብደሓን መጻእኩም</span> &nbsp;·&nbsp; Curated picks across 6 departments &nbsp;·&nbsp; Independent Eritrean sellers</p>
+    <p><strong>Welcome</strong> <span lang="ti" class="i18n-ti-only">/ እንቋዕ ብደሓን መጻእኩም</span> &nbsp;·&nbsp; Curated picks across 6 departments &nbsp;·&nbsp; Independent Eritrean sellers</p>
   </div>
 
   <!-- ================= HEADER ================= -->
@@ -270,8 +270,8 @@
 
         <a href="#shop" class="btn btn--accent dept-link ad-banner__cta" data-category="" data-audience="">
           <span>Shop Now</span>
-          <span class="cta-divider" aria-hidden="true">/</span>
-          <span lang="ti">ሕጂ ዓድግ</span>
+          <span class="cta-divider i18n-ti-only" aria-hidden="true">/</span>
+          <span lang="ti" class="i18n-ti-only">ሕጂ ዓድግ</span>
         </a>
       </div>
     </section>
@@ -324,8 +324,17 @@
         </div>
       </div>
 
-      <p class="state-message" id="grid-state">Loading products…</p>
-      <div class="product-grid" id="product-grid" aria-live="polite" aria-busy="true"></div>
+      <p class="state-message" id="grid-state" hidden>Loading products…</p>
+      <div class="product-grid" id="product-grid" aria-live="polite" aria-busy="true">
+        <article class="product-card product-card--skeleton"><div class="product-card__media"></div><div class="product-card__body"><span class="skeleton-line skeleton-line--sm"></span><span class="skeleton-line"></span><span class="skeleton-line skeleton-line--sm"></span></div></article>
+        <article class="product-card product-card--skeleton"><div class="product-card__media"></div><div class="product-card__body"><span class="skeleton-line skeleton-line--sm"></span><span class="skeleton-line"></span><span class="skeleton-line skeleton-line--sm"></span></div></article>
+        <article class="product-card product-card--skeleton"><div class="product-card__media"></div><div class="product-card__body"><span class="skeleton-line skeleton-line--sm"></span><span class="skeleton-line"></span><span class="skeleton-line skeleton-line--sm"></span></div></article>
+        <article class="product-card product-card--skeleton"><div class="product-card__media"></div><div class="product-card__body"><span class="skeleton-line skeleton-line--sm"></span><span class="skeleton-line"></span><span class="skeleton-line skeleton-line--sm"></span></div></article>
+        <article class="product-card product-card--skeleton"><div class="product-card__media"></div><div class="product-card__body"><span class="skeleton-line skeleton-line--sm"></span><span class="skeleton-line"></span><span class="skeleton-line skeleton-line--sm"></span></div></article>
+        <article class="product-card product-card--skeleton"><div class="product-card__media"></div><div class="product-card__body"><span class="skeleton-line skeleton-line--sm"></span><span class="skeleton-line"></span><span class="skeleton-line skeleton-line--sm"></span></div></article>
+        <article class="product-card product-card--skeleton"><div class="product-card__media"></div><div class="product-card__body"><span class="skeleton-line skeleton-line--sm"></span><span class="skeleton-line"></span><span class="skeleton-line skeleton-line--sm"></span></div></article>
+        <article class="product-card product-card--skeleton"><div class="product-card__media"></div><div class="product-card__body"><span class="skeleton-line skeleton-line--sm"></span><span class="skeleton-line"></span><span class="skeleton-line skeleton-line--sm"></span></div></article>
+      </div>
     </section>
 
     <!-- ================= ABOUT ================= -->
@@ -444,37 +453,37 @@
       <div class="cart-drawer__delivery">
         <label for="buyer-email">
           <span>Email (for your receipt)</span>
-          <span lang="ti">ኢመይል (ንቅብሊት ክትጥቀመሉ)</span>
+          <span lang="ti" class="i18n-ti-only">ኢመይል (ንቅብሊት ክትጥቀመሉ)</span>
           <input type="email" id="buyer-email" name="buyerEmail" placeholder="you@example.com" />
         </label>
         <label for="buyer-phone">
           <span>Phone (needed if the seller uses mNakfa)</span>
-          <span lang="ti">ተሌፎን (ሸያጣይ mNakfa እንተተጠቒሙ የድሊ)</span>
+          <span lang="ti" class="i18n-ti-only">ተሌፎን (ሸያጣይ mNakfa እንተተጠቒሙ የድሊ)</span>
           <input type="tel" id="buyer-phone" name="buyerPhone" placeholder="+291..." />
         </label>
         <label for="delivery-address">
           <span>Shipping address *</span>
-          <span lang="ti">ናይ ምብጻሕ ምሉእ ኣድራሻ *</span>
+          <span lang="ti" class="i18n-ti-only">ናይ ምብጻሕ ምሉእ ኣድራሻ *</span>
           <textarea id="delivery-address" name="deliveryAddress" rows="3" maxlength="500" required placeholder="Street, city, postal code, country"></textarea>
         </label>
         <label for="delivery-date-time">
           <span>Preferred delivery date/time (optional)</span>
-          <span lang="ti">ዝደለኻዮ ግዜ ምብጻሕ (ኣብ ምርጫ)</span>
+          <span lang="ti" class="i18n-ti-only">ዝደለኻዮ ግዜ ምብጻሕ (ኣብ ምርጫ)</span>
           <input type="datetime-local" id="delivery-date-time" name="deliveryDateTime" />
         </label>
         <label for="delivery-note">
           <span>Delivery note (optional)</span>
-          <span lang="ti">ተወሳኺ መግለጺ ብዛዕባ ምብጻሕ (ኣብ ምርጫ)</span>
+          <span lang="ti" class="i18n-ti-only">ተወሳኺ መግለጺ ብዛዕባ ምብጻሕ (ኣብ ምርጫ)</span>
           <textarea id="delivery-note" name="deliveryNote" rows="2" maxlength="500" placeholder="e.g. call before arriving"></textarea>
         </label>
         <fieldset class="cart-drawer__size">
           <legend>
             <span>Clothing size (optional)</span>
-            <span lang="ti">ዓቐን ክዳን (ኣብ ምርጫ)</span>
+            <span lang="ti" class="i18n-ti-only">ዓቐን ክዳን (ኣብ ምርጫ)</span>
           </legend>
           <label for="size-standard">
             <span>Standard size</span>
-            <span lang="ti">ልሙድ ዓቐን</span>
+            <span lang="ti" class="i18n-ti-only">ልሙድ ዓቐን</span>
             <select id="size-standard" name="sizeStandard">
               <option value="">—</option>
               <option value="XS">XS</option>
@@ -487,28 +496,28 @@
           </label>
           <p class="cart-drawer__size-or">
             <span>— or exact measurements in cm —</span>
-            <span lang="ti">ወይ ልክዕ ዓቐን ብሳንቲሜትር</span>
+            <span lang="ti" class="i18n-ti-only">ወይ ልክዕ ዓቐን ብሳንቲሜትር</span>
           </p>
           <div class="cart-drawer__size-grid">
             <label for="size-waist">
-              <span>Waist <span lang="ti">(ማንጣ)</span></span>
+              <span>Waist <span lang="ti" class="i18n-ti-only">(ማንጣ)</span></span>
               <input type="number" id="size-waist" name="sizeWaistCm" min="0" max="300" />
             </label>
             <label for="size-chest">
-              <span>Chest/Bust <span lang="ti">(ኣፍልቢ)</span></span>
+              <span>Chest/Bust <span lang="ti" class="i18n-ti-only">(ኣፍልቢ)</span></span>
               <input type="number" id="size-chest" name="sizeChestCm" min="0" max="300" />
             </label>
             <label for="size-hip">
-              <span>Hip <span lang="ti">(ጎሎ)</span></span>
+              <span>Hip <span lang="ti" class="i18n-ti-only">(ጎሎ)</span></span>
               <input type="number" id="size-hip" name="sizeHipCm" min="0" max="300" />
             </label>
             <label for="size-height">
-              <span>Height <span lang="ti">(ቁመት)</span></span>
+              <span>Height <span lang="ti" class="i18n-ti-only">(ቁመት)</span></span>
               <input type="number" id="size-height" name="sizeHeightCm" min="0" max="300" />
             </label>
           </div>
           <label for="size-shoe">
-            <span>Shoe size (if ordering shoes) <span lang="ti">(ቁጽሪ ጫማ)</span></span>
+            <span>Shoe size (if ordering shoes) <span lang="ti" class="i18n-ti-only">(ቁጽሪ ጫማ)</span></span>
             <input type="text" id="size-shoe" name="sizeShoe" maxlength="10" placeholder="e.g. 42" />
           </label>
         </fieldset>

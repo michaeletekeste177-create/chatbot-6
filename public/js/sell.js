@@ -1,9 +1,9 @@
 // public/js/sell.js
 //
 // The "Sell With Us" page: plan comparison, the seller liability
-// disclaimer (shown in both languages at once — not toggled, since
-// it's a term a seller is agreeing to), the registration form, and
-// (on return from Stripe) an onboarding-status check.
+// disclaimer (English by default, Tigrinya revealed only via the
+// language toggle — see .i18n-ti-only in i18n.js), the registration
+// form, and (on return from Stripe) an onboarding-status check.
 
 import { API_BASE, SELLER_TIERS, SELLER_LIABILITY_STATEMENT } from './config.js';
 import { t, initLanguageToggle } from './i18n.js';
