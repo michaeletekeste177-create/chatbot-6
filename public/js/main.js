@@ -148,8 +148,10 @@ function productCardHTML(product) {
 async function renderGrid() {
   if (!el.grid) return;
   el.grid.setAttribute('aria-busy', 'true');
-  el.gridState.textContent = 'Loading products…';
   el.gridState.hidden = true;
+  // Stays up as the shimmer skeleton for the whole fetch, including
+  // catalog.js's own internal retries — nothing alarming is shown
+  // unless every retry has genuinely been exhausted below.
   el.grid.innerHTML = skeletonGridHTML();
 
   let products;
@@ -157,7 +159,7 @@ async function renderGrid() {
     products = await fetchProducts({ category: activeCategory, audience: activeAudience });
   } catch (err) {
     console.error('[Hibretfamily] Could not load products:', err.message);
-    el.gridState.textContent = 'Could not load products right now — please refresh the page.';
+    el.gridState.innerHTML = `${escapeHtml(t('catalog_error'))} <button type="button" class="link-btn" data-retry-grid>${escapeHtml(t('catalog_retry'))}</button>`;
     el.gridState.hidden = false;
     el.grid.innerHTML = '';
     el.grid.setAttribute('aria-busy', 'false');
@@ -165,7 +167,7 @@ async function renderGrid() {
   }
 
   if (products.length === 0) {
-    el.gridState.textContent = 'No products in this selection yet — try another category.';
+    el.gridState.textContent = t('catalog_empty');
     el.gridState.hidden = false;
     el.grid.innerHTML = '';
     el.grid.setAttribute('aria-busy', 'false');
@@ -635,6 +637,12 @@ function wireEvents({ cartDrawer, quickViewModal }) {
   });
 
   document.body.addEventListener('click', (e) => {
+    const retryGridBtn = e.target.closest('[data-retry-grid]');
+    if (retryGridBtn) {
+      renderGrid();
+      return;
+    }
+
     const addBtn = e.target.closest('[data-add-to-cart]');
     if (addBtn) {
       addToCart(addBtn.dataset.addToCart);

@@ -33,12 +33,15 @@ export function getProductById(id) {
   return (cache || []).find((p) => p.id === id);
 }
 
-// The Render backend can take a few seconds to respond right after
-// waking from an idle sleep (see UptimeRobot ping — this just covers
-// the rare miss). A couple of quick retries turns that into a slightly
-// longer load instead of a hard error on the very first blip.
-const LOAD_RETRIES = 2;
-const RETRY_DELAY_MS = 1500;
+// A Render free-tier instance that's gone to sleep can take 30-60
+// seconds to fully wake — during that window its own proxy sometimes
+// answers with a 502/503 before the app is actually listening. A fixed
+// short retry can't outlast that; this backs off for increasingly
+// longer waits (2s, 4s, 8s, 15s, 20s — about 49s of retrying on top of
+// each attempt's own time) so a visitor who lands during a cold start
+// still gets real products instead of an error, with nothing but the
+// loading skeleton visible the whole time (see renderGrid in main.js).
+const RETRY_DELAYS_MS = [2000, 4000, 8000, 15000, 20000];
 
 function wait(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -46,7 +49,7 @@ function wait(ms) {
 
 async function loadAll() {
   let lastError;
-  for (let attempt = 0; attempt <= LOAD_RETRIES; attempt++) {
+  for (let attempt = 0; attempt <= RETRY_DELAYS_MS.length; attempt++) {
     try {
       const res = await fetch(`${API_BASE}/products?limit=100`);
       if (!res.ok) throw new Error(`Request failed: ${res.status}`);
@@ -55,7 +58,7 @@ async function loadAll() {
       return products;
     } catch (err) {
       lastError = err;
-      if (attempt < LOAD_RETRIES) await wait(RETRY_DELAY_MS);
+      if (attempt < RETRY_DELAYS_MS.length) await wait(RETRY_DELAYS_MS[attempt]);
     }
   }
   throw lastError;

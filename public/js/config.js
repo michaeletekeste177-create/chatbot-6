@@ -182,6 +182,10 @@ export const I18N = {
     review_form_sent: 'Thank you — your review has been posted.',
     review_form_error: 'Could not save your review. Please try again.',
     review_form_incomplete: 'Please add your name, a rating, and a comment.',
+
+    catalog_empty: 'More items coming soon — try another category.',
+    catalog_error: "We're having trouble reaching the shop right now — retrying automatically. Please hang on a moment.",
+    catalog_retry: 'Try again',
   },
   ti: {
     nav_women: 'ደቂ ኣንስትዮ', nav_men: 'ደቂ ተባዕትዮ', nav_kids: 'ቆልዑ', nav_shop: 'ኩሉ ዕዳጋ',
@@ -248,5 +252,9 @@ export const I18N = {
     review_form_sent: 'የቐንየልና — ርእይቶኻ ተመዝጊቡ ኣሎ።',
     review_form_error: 'ርእይቶኻ ክምዝገብ ኣይተኻእለን። በጃኻ ደጊምካ ፈትን።',
     review_form_incomplete: 'በጃኻ ስምካ፡ ደረጃ ነጥብን ርእይቶን ኣእቱ።',
+
+    catalog_empty: 'ተወሳኺ ንብረታት ኣብ ቀረባ ግዜ ክመጹ እዮም — ካልእ ክፍሊ ፈትን።',
+    catalog_error: 'ሕጂ ናብ ድኳን ንምብጻሕ ጸገም ኣጋጢሙና ኣሎ — ባዕልና ደጊምና ንፍትን ኣሎና። በጃኻ ቁሩብ ተጸበ።',
+    catalog_retry: 'ደጊምካ ፈትን',
   },
 };

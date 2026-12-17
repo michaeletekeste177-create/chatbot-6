@@ -60,78 +60,101 @@ async function getReviewStats(productIds) {
 }
 
 // GET /api/products?category=shoes&audience=women&limit=24&offset=0
+//
+// The whole body is wrapped in try/catch: an async Express 4 handler
+// that throws (rather than resolving to a {data, error} pair, which
+// supabase-js normally does, but a genuine network hiccup can still
+// reject the promise) would otherwise leave the request hanging with
+// no response at all — which looks exactly like a frozen "loading
+// products" screen to a visitor, worse than a clean error they could
+// at least retry against.
 router.get('/', async (req, res) => {
-  const { category, audience, limit = 24, offset = 0 } = req.query;
+  try {
+    const { category, audience, limit = 24, offset = 0 } = req.query;
 
-  if (category && !VALID_CATEGORIES.includes(category)) {
-    return res.status(400).json({
-      error: `Invalid category. Must be one of: ${VALID_CATEGORIES.join(', ')}`,
-    });
+    if (category && !VALID_CATEGORIES.includes(category)) {
+      return res.status(400).json({
+        error: `Invalid category. Must be one of: ${VALID_CATEGORIES.join(', ')}`,
+      });
+    }
+    if (audience && !VALID_AUDIENCES.includes(audience)) {
+      return res.status(400).json({
+        error: `Invalid audience. Must be one of: ${VALID_AUDIENCES.join(', ')}`,
+      });
+    }
+
+    let query = supabase
+      .from('products')
+      .select(PRODUCT_SELECT)
+      .eq('is_active', true)
+      .order('created_at', { ascending: false })
+      .range(Number(offset), Number(offset) + Number(limit) - 1);
+
+    if (category) {
+      query = query.eq('category', category);
+    }
+    if (audience) {
+      query = query.in('audience', [audience, 'unisex']);
+    }
+
+    const { data, error } = await query;
+
+    if (error) {
+      console.error('products list error:', error.message);
+      return res.status(500).json({ error: 'Could not load products.' });
+    }
+
+    const reviewStats = await getReviewStats(data.map((p) => p.id));
+    res.json({ products: data.map((p) => flatten(p, reviewStats)) });
+  } catch (err) {
+    console.error('products list unexpected error:', err);
+    res.status(500).json({ error: 'Could not load products.' });
   }
-  if (audience && !VALID_AUDIENCES.includes(audience)) {
-    return res.status(400).json({
-      error: `Invalid audience. Must be one of: ${VALID_AUDIENCES.join(', ')}`,
-    });
-  }
-
-  let query = supabase
-    .from('products')
-    .select(PRODUCT_SELECT)
-    .eq('is_active', true)
-    .order('created_at', { ascending: false })
-    .range(Number(offset), Number(offset) + Number(limit) - 1);
-
-  if (category) {
-    query = query.eq('category', category);
-  }
-  if (audience) {
-    query = query.in('audience', [audience, 'unisex']);
-  }
-
-  const { data, error } = await query;
-
-  if (error) {
-    console.error('products list error:', error.message);
-    return res.status(500).json({ error: 'Could not load products.' });
-  }
-
-  const reviewStats = await getReviewStats(data.map((p) => p.id));
-  res.json({ products: data.map((p) => flatten(p, reviewStats)) });
 });
 
 // GET /api/products/:id
 router.get('/:id', async (req, res) => {
-  const { id } = req.params;
+  try {
+    const { id } = req.params;
 
-  const { data, error } = await supabase
-    .from('products')
-    .select(PRODUCT_SELECT)
-    .eq('id', id)
-    .eq('is_active', true)
-    .single();
+    const { data, error } = await supabase
+      .from('products')
+      .select(PRODUCT_SELECT)
+      .eq('id', id)
+      .eq('is_active', true)
+      .single();
 
-  if (error || !data) {
-    return res.status(404).json({ error: 'Product not found.' });
+    if (error || !data) {
+      return res.status(404).json({ error: 'Product not found.' });
+    }
+
+    const reviewStats = await getReviewStats([data.id]);
+    res.json({ product: flatten(data, reviewStats) });
+  } catch (err) {
+    console.error('product detail unexpected error:', err);
+    res.status(500).json({ error: 'Could not load product.' });
   }
-
-  const reviewStats = await getReviewStats([data.id]);
-  res.json({ product: flatten(data, reviewStats) });
 });
 
 // GET /api/products/:id/reviews
 router.get('/:id/reviews', async (req, res) => {
-  const { data, error } = await supabase
-    .from('reviews')
-    .select('id, reviewer_name, rating, comment, created_at')
-    .eq('product_id', req.params.id)
-    .order('created_at', { ascending: false });
+  try {
+    const { data, error } = await supabase
+      .from('reviews')
+      .select('id, reviewer_name, rating, comment, created_at')
+      .eq('product_id', req.params.id)
+      .order('created_at', { ascending: false });
 
-  if (error) {
-    console.error('reviews list error:', error.message);
-    return res.status(500).json({ error: 'Could not load reviews.' });
+    if (error) {
+      console.error('reviews list error:', error.message);
+      return res.status(500).json({ error: 'Could not load reviews.' });
+    }
+
+    res.json({ reviews: data });
+  } catch (err) {
+    console.error('reviews list unexpected error:', err);
+    res.status(500).json({ error: 'Could not load reviews.' });
   }
-
-  res.json({ reviews: data });
 });
 
 // POST /api/products/:id/reviews
