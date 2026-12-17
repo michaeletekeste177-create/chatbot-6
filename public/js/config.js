@@ -169,6 +169,19 @@ export const I18N = {
     seller_type_business: 'Business Seller (with KvK/VAT)',
     marketplace_checkbox_label:
       'I agree that I am solely responsible for product quality, shipping, and my own return policy, and Hibretfamily acts only as a marketplace intermediary.',
+
+    reviews_heading: 'Customer Reviews',
+    reviews_empty: 'No reviews yet — be the first to share your experience.',
+    reviews_loading: 'Loading reviews…',
+    reviews_error: 'Could not load reviews right now.',
+    review_form_heading: 'Write a review',
+    review_form_name: 'Your name',
+    review_form_rating: 'Your rating',
+    review_form_comment: 'Your review',
+    review_form_submit: 'Submit review',
+    review_form_sent: 'Thank you — your review has been posted.',
+    review_form_error: 'Could not save your review. Please try again.',
+    review_form_incomplete: 'Please add your name, a rating, and a comment.',
   },
   ti: {
     nav_women: 'ደቂ ኣንስትዮ', nav_men: 'ደቂ ተባዕትዮ', nav_kids: 'ቆልዑ', nav_shop: 'ኩሉ ዕዳጋ',
@@ -222,5 +235,18 @@ export const I18N = {
     seller_type_business: 'ትካል ሸያጣይ (ምስ KvK/VAT)',
     marketplace_checkbox_label:
       "ናይ ምርት ጽሬት፡ መላእኽቲ፡ ከምኡ'ውን ናተይ ፖሊሲ ምምላስ ምርት ባዕለይ ጥራሕ ተሓታቲ ምዃነይ ተሰማሚዐ ኣሎኹ፤ ሕብረትፋሚሊ ድማ ሸያጣይን ገዛእን ዝራኸብሉ ዕዳጋ (ፕላትፎርም) ጥራሕ እያ፡ ባዕላ ኣቕሓ ኣይትሽይጥን።",
+
+    reviews_heading: 'ርእይቶ ዓማዊል',
+    reviews_empty: 'ጌና ርእይቶ የለን — ናይ መጀመርታ ተመክሮኻ ኣካፍል።',
+    reviews_loading: 'ርእይቶታት ይምጻእ ኣሎ…',
+    reviews_error: 'ርእይቶታት ክምጽእ ኣይተኻእለን።',
+    review_form_heading: 'ርእይቶ ጻሓፍ',
+    review_form_name: 'ስምካ',
+    review_form_rating: 'ደረጃ ነጥብኻ',
+    review_form_comment: 'ርእይቶኻ',
+    review_form_submit: 'ርእይቶ ስደድ',
+    review_form_sent: 'የቐንየልና — ርእይቶኻ ተመዝጊቡ ኣሎ።',
+    review_form_error: 'ርእይቶኻ ክምዝገብ ኣይተኻእለን። በጃኻ ደጊምካ ፈትን።',
+    review_form_incomplete: 'በጃኻ ስምካ፡ ደረጃ ነጥብን ርእይቶን ኣእቱ።',
   },
 };

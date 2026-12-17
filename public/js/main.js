@@ -13,7 +13,7 @@
 
 import { API_BASE, CATEGORIES, DEPARTMENTS } from './config.js';
 import { Cart, formatPrice } from './cart.js';
-import { fetchProducts, getProductById } from './catalog.js';
+import { fetchProducts, getProductById, updateCachedProductStats } from './catalog.js';
 import { t, getLang, initLanguageToggle } from './i18n.js';
 import {
   initHeaderScroll,
@@ -102,6 +102,14 @@ function skeletonGridHTML(count = 8) {
   return card.repeat(count);
 }
 
+// A compact "4.8 ★ (23)" summary — blank string when a product has no
+// reviews yet, so callers can just drop it into a template literal
+// without an extra conditional at every call site.
+function ratingSummaryHTML(product) {
+  if (!product.reviewCount) return '';
+  return `<span class="rating-summary"><span class="rating-summary__star" aria-hidden="true">★</span> ${product.avgRating.toFixed(1)} <span class="rating-summary__count">(${product.reviewCount})</span></span>`;
+}
+
 function productCardHTML(product) {
   const audienceTag = product.audience && product.audience !== 'unisex' ? audienceLabel(product.audience) : '';
   const name = escapeHtml(localizedName(product));
@@ -121,6 +129,7 @@ function productCardHTML(product) {
         <span class="product-card__category">${categoryLabel(product.category)}</span>
         <h3 class="product-card__name">${name}</h3>
         ${product.sellerName ? `<span class="product-card__seller">${sellerName}</span>` : ''}
+        ${ratingSummaryHTML(product)}
         <div class="product-card__row">
           <span class="price-tag">${formatPrice(product.price_cents, product.currency)}</span>
           ${
@@ -276,11 +285,35 @@ function renderQuickView(product) {
           : `<button class="btn btn--primary" data-add-to-cart="${product.id}" data-close-modal>${t('add_to_cart')}</button>`
       }
     </div>
+    <div class="quick-view__reviews" data-reviews-section="${product.id}">
+      <h3>${t('reviews_heading')}</h3>
+      <div class="quick-view__reviews-summary" data-reviews-summary>${ratingSummaryHTML(product)}</div>
+      <div class="quick-view__reviews-list" data-reviews-list>
+        <p class="state-message">${t('reviews_loading')}</p>
+      </div>
+      <form class="review-form" data-review-form="${product.id}">
+        <h4>${t('review_form_heading')}</h4>
+        <input type="text" name="reviewerName" placeholder="${t('review_form_name')}" maxlength="100" required />
+        <fieldset class="star-rating" aria-label="${t('review_form_rating')}">
+          <input type="radio" id="review-star-5" name="rating" value="5" required /><label for="review-star-5" title="5">★</label>
+          <input type="radio" id="review-star-4" name="rating" value="4" required /><label for="review-star-4" title="4">★</label>
+          <input type="radio" id="review-star-3" name="rating" value="3" required /><label for="review-star-3" title="3">★</label>
+          <input type="radio" id="review-star-2" name="rating" value="2" required /><label for="review-star-2" title="2">★</label>
+          <input type="radio" id="review-star-1" name="rating" value="1" required /><label for="review-star-1" title="1">★</label>
+        </fieldset>
+        <textarea name="reviewComment" placeholder="${t('review_form_comment')}" rows="3" maxlength="1000" required></textarea>
+        <button class="btn btn--primary btn--sm" type="submit">${t('review_form_submit')}</button>
+        <p class="review-form__state" hidden></p>
+      </form>
+    </div>
   `;
 
   if (product.sale_mode === 'inquiry') {
     el.quickView.querySelector('[data-inquiry-form]')?.addEventListener('submit', (e) => handleProductInquirySubmit(e, product.id));
   }
+
+  el.quickView.querySelector('[data-review-form]')?.addEventListener('submit', (e) => handleReviewSubmit(e, product.id));
+  loadReviewsIntoQuickView(product.id);
 
   if (photos.length > 1) {
     const mainEl = el.quickView.querySelector('.quick-view__media-main');
@@ -292,6 +325,93 @@ function renderQuickView(product) {
         btn.classList.add('quick-view__thumb--active');
       });
     });
+  }
+}
+
+function reviewItemHTML(review) {
+  const name = escapeHtml(review.reviewer_name);
+  const comment = escapeHtml(review.comment);
+  const stars = '★'.repeat(review.rating) + '☆'.repeat(5 - review.rating);
+  const date = new Date(review.created_at).toLocaleDateString(getLang() === 'ti' ? 'ti' : 'en');
+  return `
+    <article class="review-item">
+      <div class="review-item__head">
+        <span class="review-item__stars" aria-label="${review.rating}/5">${stars}</span>
+        <span class="review-item__name">${name}</span>
+        <span class="review-item__date">${date}</span>
+      </div>
+      <p class="review-item__comment">${comment}</p>
+    </article>
+  `;
+}
+
+// Fetched separately from the product list (which only carries the
+// avg/count summary) since a product's full review text is only ever
+// needed once someone actually opens its quick view.
+async function loadReviewsIntoQuickView(productId) {
+  const listEl = el.quickView.querySelector('[data-reviews-list]');
+  if (!listEl) return;
+  try {
+    const res = await fetch(`${API_BASE}/products/${productId}/reviews`);
+    if (!res.ok) throw new Error('Request failed');
+    const { reviews } = await res.json();
+    // The visitor may have closed this product's quick view (or opened
+    // a different one) while the request was in flight.
+    if (!el.quickView.querySelector(`[data-reviews-section="${productId}"]`)) return;
+    listEl.innerHTML = reviews.length ? reviews.map(reviewItemHTML).join('') : `<p class="state-message">${t('reviews_empty')}</p>`;
+  } catch {
+    if (el.quickView.querySelector(`[data-reviews-section="${productId}"]`)) {
+      listEl.innerHTML = `<p class="state-message">${t('reviews_error')}</p>`;
+    }
+  }
+}
+
+async function handleReviewSubmit(e, productId) {
+  e.preventDefault();
+  const form = e.target;
+  const stateEl = form.querySelector('.review-form__state');
+  const submitBtn = form.querySelector('button[type="submit"]');
+  const reviewerName = form.reviewerName.value.trim();
+  const comment = form.reviewComment.value.trim();
+  const checkedStar = form.querySelector('input[name="rating"]:checked');
+  const rating = checkedStar ? Number(checkedStar.value) : 0;
+
+  if (!reviewerName || !comment || !rating) {
+    stateEl.hidden = false;
+    stateEl.textContent = t('review_form_incomplete');
+    return;
+  }
+
+  submitBtn.disabled = true;
+  try {
+    const res = await fetch(`${API_BASE}/products/${productId}/reviews`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ reviewerName, rating, comment }),
+    });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(body.error || t('review_form_error'));
+
+    updateCachedProductStats(productId, { avgRating: body.avgRating, reviewCount: body.reviewCount });
+
+    const listEl = el.quickView.querySelector('[data-reviews-list]');
+    if (listEl) {
+      if (listEl.querySelector('.state-message')) listEl.innerHTML = '';
+      listEl.insertAdjacentHTML('afterbegin', reviewItemHTML(body.review));
+    }
+    const summaryEl = el.quickView.querySelector('[data-reviews-summary]');
+    if (summaryEl) {
+      summaryEl.innerHTML = ratingSummaryHTML({ avgRating: body.avgRating, reviewCount: body.reviewCount });
+    }
+
+    form.reset();
+    stateEl.hidden = false;
+    stateEl.textContent = t('review_form_sent');
+  } catch (err) {
+    stateEl.hidden = false;
+    stateEl.textContent = err.message || t('review_form_error');
+  } finally {
+    submitBtn.disabled = false;
   }
 }
 

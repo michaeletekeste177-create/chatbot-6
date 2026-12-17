@@ -312,6 +312,27 @@ create table if not exists public.order_items (
 create index if not exists idx_order_items_order on public.order_items (order_id);
 
 -- ---------------------------------------------------------------------
+-- reviews — a buyer-submitted star rating and comment on a product.
+-- Anyone can submit one directly from the storefront (no "verified
+-- purchase" check yet — honest word-of-mouth feedback, not a
+-- purchase-gated system), so validation here is intentionally basic: a
+-- non-empty name and comment, and a rating from 1 to 5 (see the
+-- matching checks in server/routes/products.js). Average rating and
+-- review count are computed on read, not stored, so they're never out
+-- of sync with the rows here.
+-- ---------------------------------------------------------------------
+create table if not exists public.reviews (
+  id            uuid primary key default uuid_generate_v4(),
+  product_id    uuid not null references public.products(id) on delete cascade,
+  reviewer_name text not null,
+  rating        smallint not null check (rating >= 1 and rating <= 5),
+  comment       text not null,
+  created_at    timestamptz not null default now()
+);
+
+create index if not exists idx_reviews_product on public.reviews (product_id, created_at desc);
+
+-- ---------------------------------------------------------------------
 -- lesson_interest — a pre-launch signup, not a real class yet: before
 -- building out online lessons (English, Tigrinya, culture) with paid
 -- booking, we're first finding out whether enough people actually want
@@ -333,6 +354,15 @@ alter table public.products        enable row level security;
 alter table public.orders          enable row level security;
 alter table public.order_items     enable row level security;
 alter table public.lesson_interest enable row level security;
+alter table public.reviews         enable row level security;
+
+-- Reviews: publicly readable (shown on every product), same as
+-- products above — writes still only happen via the service-role key
+-- from server/routes/products.js, which validates and inserts them.
+drop policy if exists "reviews are publicly readable" on public.reviews;
+create policy "reviews are publicly readable"
+  on public.reviews for select
+  using (true);
 
 -- Products: publicly readable when active (storefront catalog).
 -- Writes only via the service-role key from the backend.
@@ -377,5 +407,7 @@ grant select, insert, update, delete on public.products        to service_role;
 grant select, insert, update, delete on public.orders           to service_role;
 grant select, insert, update, delete on public.order_items      to service_role;
 grant select, insert, update, delete on public.lesson_interest  to service_role;
+grant select, insert, update, delete on public.reviews          to service_role;
 
 grant select on public.products to anon;
+grant select on public.reviews to anon;

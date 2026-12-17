@@ -62,6 +62,20 @@ app.use('/api/sellers/register', strictSignupLimiter);
 app.use('/api/sellers/recover-link', strictSignupLimiter);
 app.use('/api/lesson-interest', strictSignupLimiter);
 
+// Review submission has no login and no purchase check, so it's the
+// easiest public write endpoint to spam — a tighter per-IP cap than the
+// general /api limiter above. GET requests (reading reviews) are left
+// alone; only POST (submitting one) counts against it.
+const strictReviewLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  skip: (req) => req.method !== 'POST',
+  message: { error: 'Too many requests. Please try again later.' },
+});
+app.use('/api/products/:id/reviews', strictReviewLimiter);
+
 // Stripe's webhook signature check needs the exact raw request body,
 // so it's mounted BEFORE the JSON body parser and given its own raw
 // parser — every other route gets normal parsed JSON.
