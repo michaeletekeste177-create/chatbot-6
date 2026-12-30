@@ -1300,3 +1300,4 @@ img { max-width: 100%; display: block; }
   .cart-item__controls { grid-area: controls; }
   .cart-item__remove { grid-area: remove; justify-self: end; }
 }
+footer, footer a, footer p, footer span { color: #ffffff !important; opacity: 1 !important; }
